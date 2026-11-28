@@ -1,66 +1,70 @@
 <!DOCTYPE html>
-<html lang=en>
-  <head>
-    <title>Balance Sheet</title>
-		<meta charset="UTF-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<meta name="apple-mobile-web-app-status-bar" content="#FAFAFA">
-		<meta name="description" content="Finance">
-		<meta name="author" content="Kushagra Karira, ChatGPT">
-		<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-		<link rel="apple-touch-icon" href="favicon.svg">
-		<link rel="icon" href="favicon.svg" type="image/svg+xml">
-		<meta name="theme-color" content="#FAFAFA">
-  </head>
-			<style>
-			@import "https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap";
-body{background-color:#fafafa;font-family:'Inter',sans-serif}
-.text,a:active,a:link,a:visited,body,svg{color:#242424}
-table{background-color:#e5e5e5;border-radius:25px;max-width:100%;width:100%;text-align:center;vertical-align:middle;padding:0;border-spacing:5px 5px;border-collapse:collapse}
-th{border-radius:25px;height:10px;text-align:center;background-color:#99c1f1;vertical-align:middle;padding:0}
-th:hover,th.selected{background-color:#1a5fb4}
-td.selected{background-color:#add8e6}
-th,td{text-align:left;padding:10px;border:1px solid #000}
-.header{top:0;position:fixed;left:-5px;padding:5px;width:100%;text-align:center}
-.footer{bottom:0;position:fixed;left:-5px;padding:5px;width:100%;text-align:center}
-.center{display:block;margin-left:auto;margin-right:auto}
-h1,h2{text-align:center;font-weight:700}
-p{text-align:justify}
-select,button,input,textarea{text-align:center;background-color:#e5e5e5;color:#242424;height:50px;width:100%;border-radius:25px;border:0!important;box-shadow:none;padding:15px 25px;margin:10px 0;box-sizing:border-box}
-::placeholder{text-align:center}
-img{border-radius:25px;max-width:100%}
-mark{background-color:#99c1f1}
-.positive{background-color:#d4edda;color:#155724}
-.negative{background-color:#f8d7da;color:#721c24}
-.zero{background-color:#fff;color:#333}
-.country{font-size:12px;font-weight:400;color:gray}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Company balance sheet lookup tool.">
+<title>Balance Sheet — Kushagra Karira</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<style>
+body{padding:0 0 28px}
+.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 0;background:#fafafa}
+.hbar a{width:auto;min-height:34px;padding:6px 12px;border-radius:10px;margin:0}
+.suggested{background:#3584e4!important;color:#fff!important;font-weight:600}
+.box{background:#e5e5e5;border-radius:16px;overflow:hidden;margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 15px;border-bottom:1px solid rgba(0,0,0,.08);font-size:.9em}
+.row:last-child{border-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){
+  .hbar{background:#000}
+  .box{background:#202020}
+  .row{border-bottom-color:rgba(255,255,255,.08)}
+}
+</style>
+</head>
+<body>
+<header class="hbar">
+  <a class="button" href="index_2.html" aria-label="Back">←</a>
+  <strong>Balance Sheet</strong>
+  <span style="width:34px"></span>
+</header>
 
-@media (prefers-color-scheme: dark) {
-body{background-color:#242424}
-.text,a:active,a:link,a:visited,body,svg{color:#fafafa}
-table{background-color:#353535}
-th{background-color:#1a5fb4}
-th:hover,th.selected{background-color:#99c1f1}
-select,button,input,textarea{background-color:#353535;color:#fafafa}
-mark{background-color:#1a mark{background-color:#1a5fb4}
-}"
-		</style>"
-  <body>
-				<script type="text/javascript">
-			if ("serviceWorker" in navigator) {
-				window.addEventListener("load", function() {
-					navigator.serviceWorker.register("service-worker.js");
-				});
-			}
-		</script>
-    <h1>Balance Sheet</h1>
-    <form>
-      <input type="text" id="companySymbol" name="companySymbol" placeholder="Enter Company Symbol:" />
-      <button type="button" class="Success" onclick="getBalanceSheet()"><b> → </b></button>
-    </form>
-    <table id="balanceSheet"></table>
-    <script src="balance-sheet.js"></script>
-  </body>
+<form id="bsForm" style="display:flex;gap:2px">
+  <input id="sym" class="single" type="text" placeholder="Ticker (e.g. AAPL, MSFT)" style="margin:0;border-top-right-radius:0;border-bottom-right-radius:0;text-transform:uppercase" required>
+  <button type="submit" class="single suggested" style="width:auto;margin:0;border-top-left-radius:0;border-bottom-left-radius:0">→</button>
+</form>
+
+<p id="status" style="font-size:.85em;opacity:.72;text-align:center"></p>
+<div id="sheet" class="box" style="display:none"></div>
+
+<script>
+const KEY='5b38085c4451c128b9b0919a0dffab8f',$=id=>document.getElementById(id);
+const fmtVal=v=>typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v;
+const labelize=k=>k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+
+$('bsForm').onsubmit=async e=>{
+  e.preventDefault();
+  const s=$('sym').value.trim().toUpperCase();if(!s)return;
+  $('status').textContent=`Fetching ${s}…`;$('sheet').style.display='none';
+  try{
+    let r=await fetch(`https://financialmodelingprep.com/stable/balance-sheet-statement?symbol=${encodeURIComponent(s)}&limit=1&apikey=${KEY}`);
+    let d=await r.json();
+    if(!Array.isArray(d)||!d.length){
+      r=await fetch(`https://financialmodelingprep.com/api/v3/balance-sheet-statement/${encodeURIComponent(s)}?limit=1&apikey=${KEY}`);
+      d=await r.json();
+    }
+    const bs=Array.isArray(d)?d[0]:d?.financials?.[0];
+    if(!bs)throw new Error(d?.['Error Message']||'No statement returned for this ticker.');
+    $('status').textContent=`${bs.symbol||s} • Period: ${bs.date||'Latest'} (${bs.reportedCurrency||'USD'})`;
+    $('sheet').innerHTML=Object.entries(bs)
+      .filter(([k,v])=>v!==null&&v!==''&&!['link','finalLink','cik','fillingDate','acceptedDate'].includes(k))
+      .map(([k,v])=>`<div class="row"><span>${labelize(k)}</span><strong class="mono">${fmtVal(v)}</strong></div>`).join('');
+    $('sheet').style.display='block';
+  }catch(err){
+    $('status').textContent=err.message||'Failed to load balance sheet.';
+  }
+};
+</script>
+</body>
 </html>
-
