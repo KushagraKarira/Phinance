@@ -1,93 +1,61 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<script>
-  function csvToHtmlTable(csvData) {
-    var html = '<thead><tr>';
-
-    // Split CSV into lines
-    var lines = csvData.split('\n');
-
-    // Add table headers
-    var headers = lines[0].split(',');
-    for (var i = 0; i < headers.length; i++) {
-      html += '<th>' + headers[i] + '</th>';
-    }
-    html += '</tr></thead><tbody>';
-
-    // Add table rows
-    for (var i = 1; i < lines.length; i++) {
-      var row = lines[i].split(',');
-      html += '<tr>';
-      for (var j = 0; j < headers.length; j++) {
-        html += '<td>' + row[j] + '</td>';
-      }
-      html += '</tr>';
-    }
-
-    html += '</tbody>';
-    return html;
-  }
-
-  // Read CSV file
-  var xhr = new XMLHttpRequest();
-  xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      var csvData = xhr.responseText;
-      var htmlTable = csvToHtmlTable(csvData);
-      document.getElementById('csvTable').innerHTML = htmlTable;
-    }
-  };
-  xhr.open('GET', 'data.csv');
-  xhr.send();
-</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="New companies dataset viewer.">
+<title>New Companies — Kushagra Karira</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 0 auto;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    text-align: left;
-  }
-
-  th, td {
-    padding: 8px;
-    border: 1px solid #000;
-  }
-
-  th {
-    background-color: #f2f2f2;
-    color: #333;
-    font-weight: bold;
-    text-align: center;
-  }
-thead th {
-  position: sticky;
-  top: 0;
-  background-color: #f2f2f2;
+body{width:min(95%,860px);padding:0 0 28px}
+.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 0;background:#fafafa}
+.hbar a{width:auto;min-height:34px;padding:6px 12px;border-radius:10px;margin:0}
+.wrap{overflow-x:auto;border-radius:16px;background:#e5e5e5;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.88em;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.08)}
+th{background:#99c1f1;position:sticky;top:0;font-weight:600}
+tr:last-child td{border-bottom:0}
+@media(prefers-color-scheme:dark){
+  .hbar{background:#000}
+  .wrap{background:#202020}
+  th{background:#1a5fb4;color:#fff}
+  th,td{border-bottom-color:rgba(255,255,255,.08)}
 }
-td:focus {
-  outline: none;
-  border-color: #4d90fe;
-  background-color: #f2f2f2;
-}
-thead th {
-  position: sticky;
-  top: 0;
-  background-color: #f2f2f2;
-}
-
-
-  tr:nth-child(even) {
-    background-color: #f9f9f9;
-  }
 </style>
-  <meta charset="UTF-8">
-  <title>New Companies in 2023</title>
 </head>
 <body>
-  <table id="csvTable"></table>
+<header class="hbar">
+  <a class="button" href="index_2.html" aria-label="Back">←</a>
+  <strong>New Companies</strong>
+  <span id="count" style="font-size:.8em;opacity:.7"></span>
+</header>
+
+<input id="filter" class="single" type="search" placeholder="Filter rows…">
+<div class="wrap"><table id="csvTable"></table></div>
+
+<script>
+let headers=[],rows=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function draw(q=''){
+  const term=q.trim().toLowerCase();
+  const filtered=term?rows.filter(r=>r.some(c=>c.toLowerCase().includes(term))):rows;
+  document.getElementById('count').textContent=`${filtered.length} rows`;
+  document.getElementById('csvTable').innerHTML=
+    `<thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>`+
+    `<tbody>${filtered.map(r=>`<tr>${headers.map((_,i)=>`<td>${esc(r[i])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+fetch('data.csv').then(r=>r.text()).then(txt=>{
+  const lines=txt.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length)return;
+  headers=lines[0].split(',').map(s=>s.trim());
+  rows=lines.slice(1).map(l=>l.split(',').map(s=>s.trim()));
+  draw();
+}).catch(()=>{document.getElementById('count').textContent='data.csv unavailable';});
+
+document.getElementById('filter').oninput=e=>draw(e.target.value);
+</script>
 </body>
 </html>
-
