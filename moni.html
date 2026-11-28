@@ -1,96 +1,90 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Currency Exchange Rates</title>
-		<meta charset="UTF-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<meta name="apple-mobile-web-app-status-bar" content="#FAFAFA">
-		<meta name="description" content="Finance">
-		<meta name="author" content="Kushagra Karira, ChatGPT">
-		<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-		<link rel="apple-touch-icon" href="favicon.svg">
-		<link rel="icon" href="favicon.svg" type="image/svg+xml">
-		<meta name="theme-color" content="#FAFAFA">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Live currency exchange rate matrix.">
+<title>Exchange Rates — Kushagra Karira</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<style>
+body{padding:0 0 28px}
+.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 0;background:#fafafa}
+.hbar a,.hbar button{width:auto;min-height:34px;padding:6px 12px;border-radius:10px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-radius:18px;overflow:hidden}
+.cell{background:#e5e5e5;padding:10px 8px;text-align:center;cursor:pointer;user-select:none;transition:background .15s}
+.cell:hover{background:#cfe2fa}
+.cell.selected{background:#3584e4;color:#fff}
+.cell.selected .sub{color:rgba(255,255,255,.88)}
+.code{font-weight:700;font-size:1em}
+.sub{font-size:.72em;opacity:.75;margin-top:2px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){
+  .hbar{background:#000}
+  .cell{background:#202020}
+  .cell:hover{background:#1a5fb4}
+}
+</style>
 </head>
-		<style>
-			@import "https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap";
-body{background-color:#fafafa;font-family:'Inter',sans-serif}
-.text,a:active,a:link,a:visited,body,svg{color:#242424}
-table{background-color:#e5e5e5;border-radius:25px;max-width:100%;width:100%;text-align:center;vertical-align:middle;padding:0;border-spacing:5px 5px;border-collapse:collapse}
-th{border-radius:25px;height:10px;text-align:center;background-color:#99c1f1;vertical-align:middle;padding:0}
-th:hover,th.selected{background-color:#1a5fb4}
-td.selected{background-color:#add8e6}
-th,td{text-align:left;padding:10px;border:1px solid #000}
-.header{top:0;position:fixed;left:-5px;padding:5px;width:100%;text-align:center}
-.footer{bottom:0;position:fixed;left:-5px;padding:5px;width:100%;text-align:center}
-.center{display:block;margin-left:auto;margin-right:auto}
-h1,h2{text-align:center;font-weight:700}
-p{text-align:justify}
-select,button,input,textarea{text-align:center;background-color:#e5e5e5;color:#242424;height:50px;width:100%;border-radius:25px;border:0!important;box-shadow:none;padding:15px 25px;margin:10px 0;box-sizing:border-box}
-::placeholder{text-align:center}
-img{border-radius:25px;max-width:100%}
-mark{background-color:#99c1f1}
-.positive{background-color:#d4edda;color:#155724}
-.negative{background-color:#f8d7da;color:#721c24}
-.zero{background-color:#fff;color:#333}
-.country{font-size:12px;font-weight:400;color:gray}
-
-@media (prefers-color-scheme: dark) {
-body{background-color:#242424}
-.text,a:active,a:link,a:visited,body,svg{color:#fafafa}
-table{background-color:#353535}
-th{background-color:#1a5fb4}
-th:hover,th.selected{background-color:#99c1f1}
-select,button,input,textarea{background-color:#353535;color:#fafafa}
-mark{background-color:#1a mark{background-color:#1a5fb4}
-}"
-		</style>
 <body>
-<table>
-  <tr>
-    <td data-code="USD">USD<br><span class="country">United States</span></td>
-    <td data-code="EUR">EUR<br><span class="country">European Union</span></td>
-    <td data-code="GBP">GBP<br><span class="country">United Kingdom</span></td>
-    <td data-code="JPY">JPY<br><span class="country">Japan</span></td>
-  </tr>
-  <tr>
-    <td data-code="CAD">CAD<br><span class="country">Canada</span></td>
-    <td data-code="AUD">AUD<br><span class="country">Australia</span></td>
-    <td data-code="CHF">CHF<br><span class="country">Switzerland</span></td>
-    <td data-code="CNY">CNY<br><span class="country">China</span></td>
-  </tr>
-  <tr>
-    <td data-code="HKD">HKD<br><span class="country">Hong Kong</span></td>
-    <td data-code="NZD">NZD<br><span class="country">New Zealand</span></td>
-    <td data-code="SEK">SEK<br><span class="country">Sweden</span></td>
-    <td data-code="KRW">KRW<br><span class="country">South Korea</span></td>
-  </tr>
-  <tr>
-    <td data-code="SGD">SGD<br><span class="country">Singapore</span></td>
-    <td data-code="TRY">TRY<br><span class="country">Turkey</span></td>
-    <td data-code="INR">INR<br><span class="country">India</span></td>
-    <td data-code="RUB">RUB<br><span class="country">Russia</span></td>
-  </tr>
-  <tr>
-    <td data-code="BRL">BRL<br><span class="country">Brazil</span></td>
-    <td data-code="MXN">MXN<br><span class="country">Mexico</span></td>
-    <td data-code="ZAR">ZAR<br><span class="country">South Africa</span></td>
-    <td data-code="AED">AED<br><span class="country">United Arab Emirates</span></td>
-  </tr>
-  <tr>
-    <td data-code="SAR">SAR<br><span class="country">Saudi Arabia</span></td>
-    <td data-code="THB">THB<br><span class="country">Thailand</span></td>
-    <td data-code="IDR">IDR<br><span class="country">Indonesia</span></td>
-    <td data-code="PHP">PHP<br><span class="country">Philippines</span></td>
-  </tr>
-</table>
+<header class="hbar">
+  <a class="button" href="index_2.html" aria-label="Back">←</a>
+  <div style="text-align:center">
+    <div style="font-weight:700">Exchange Rates</div>
+    <div id="hint" style="font-size:.75em;opacity:.72">Select 2+ currencies in order</div>
+  </div>
+  <button type="button" id="resetBtn">Reset</button>
+</header>
 
+<div id="grid" class="grid"></div>
 
+<script>
+const URL_API='https://openexchangerates.org/api/latest.json?app_id=e2b801d9e8d847c18918fe90710678f4';
+const CURRENCIES=[
+  ['USD','United States'],['EUR','European Union'],['GBP','United Kingdom'],['JPY','Japan'],
+  ['CAD','Canada'],['AUD','Australia'],['CHF','Switzerland'],['CNY','China'],
+  ['HKD','Hong Kong'],['NZD','New Zealand'],['SEK','Sweden'],['KRW','South Korea'],
+  ['SGD','Singapore'],['TRY','Turkey'],['INR','India'],['RUB','Russia'],
+  ['BRL','Brazil'],['MXN','Mexico'],['ZAR','South Africa'],['AED','UAE'],
+  ['SAR','Saudi Arabia'],['THB','Thailand'],['IDR','Indonesia'],['PHP','Philippines']
+];
+let rates=null,selected=[];
+const $=id=>document.getElementById(id);
 
-  <script src="moni.js"></script>
+async function getRates(){
+  if(rates)return rates;
+  const r=await fetch(URL_API),d=await r.json();
+  rates=d.rates;return rates;
+}
+
+async function render(){
+  const r=selected.length>1?await getRates():null;
+  document.querySelectorAll('.cell').forEach(el=>{
+    const idx=selected.indexOf(el.dataset.code);
+    el.classList.toggle('selected',idx>-1);
+    const sub=el.querySelector('.sub');
+    if(idx>-1&&r&&idx<selected.length-1){
+      const next=selected[idx+1],val=(r[next]/r[el.dataset.code]).toFixed(4);
+      sub.innerHTML=`<span class="mono">→ ${val} ${next}</span>`;
+    }else{
+      sub.textContent=el.dataset.name;
+    }
+  });
+  $('hint').textContent=selected.length<2?'Select 2+ currencies in order':selected.join(' → ');
+}
+
+CURRENCIES.forEach(([code,name])=>{
+  const d=document.createElement('div');
+  d.className='cell';d.dataset.code=code;d.dataset.name=name;
+  d.innerHTML=`<div class="code">${code}</div><div class="sub">${name}</div>`;
+  d.onclick=()=>{
+    const i=selected.indexOf(code);
+    if(i>-1)selected.splice(i,1);else selected.push(code);
+    render();
+  };
+  $('grid').appendChild(d);
+});
+$('resetBtn').onclick=()=>{selected=[];render();};
+</script>
 </body>
 </html>
-
-</html>
-
